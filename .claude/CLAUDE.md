@@ -22,13 +22,24 @@
 
 # Build Instructions
 
-**Always rebuild the thesis after making changes to `.tex` files.**
+**Always rebuild and validate after making changes.**
 
+## Build the thesis
 ```bash
 latexmk -pdf thesis.tex
 ```
 
-This ensures the PDF reflects all edits and catches any LaTeX errors immediately.
+## Validate BibTeX entries
+```bash
+biber --validate-datamodel thesis
+```
+This checks for incorrect entry types (e.g., `@article` with `publisher` field, missing `journal` for articles). Fix any warnings before committing.
+
+## BibTeX entry type rules
+- `@article` - journal papers (requires `journal`, no `publisher`)
+- `@inproceedings` - conference papers (requires `booktitle`, use `organization` not `publisher`)
+- `@book` - books (requires `publisher`)
+- Do NOT mix fields between types (e.g., don't use `booktitle` with `@article`)
 
 ---
 
