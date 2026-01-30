@@ -18,16 +18,16 @@
 \def\UKName{Charles University in Prague} % this is not used in the "mff" style
 
 % Thesis type names, as used in several places in the title
-\def\ThesisTypeTitle{\ifEN BACHELOR THESIS \else BAKALÁŘSKÁ PRÁCE \fi}
-%\def\ThesisTypeTitle{\ifEN MASTER THESIS \else DIPLOMOVÁ PRÁCE \fi}
+%\def\ThesisTypeTitle{\ifEN BACHELOR THESIS \else BAKALÁŘSKÁ PRÁCE \fi}
+\def\ThesisTypeTitle{\ifEN MASTER THESIS \else DIPLOMOVÁ PRÁCE \fi}
 %\def\ThesisTypeTitle{\ifEN RIGOROUS THESIS \else RIGORÓZNÍ PRÁCE \fi}
 %\def\ThesisTypeTitle{\ifEN DOCTORAL THESIS \else DISERTAČNÍ PRÁCE \fi}
-\def\ThesisGenitive{\ifEN bachelor \else bakalářské \fi}
-%\def\ThesisGenitive{\ifEN master \else diplomové \fi}
+%\def\ThesisGenitive{\ifEN bachelor \else bakalářské \fi}
+\def\ThesisGenitive{\ifEN master \else diplomové \fi}
 %\def\ThesisGenitive{\ifEN rigorous \else rigorózní \fi}
 %\def\ThesisGenitive{\ifEN doctoral \else disertační \fi}
-\def\ThesisAccusative{\ifEN bachelor \else bakalářskou \fi}
-%\def\ThesisAccusative{\ifEN master \else diplomovou \fi}
+%\def\ThesisAccusative{\ifEN bachelor \else bakalářskou \fi}
+\def\ThesisAccusative{\ifEN master \else diplomovou \fi}
 %\def\ThesisAccusative{\ifEN rigorous \else rigorózní \fi}
 %\def\ThesisAccusative{\ifEN doctoral \else disertační \fi}
 
@@ -35,40 +35,38 @@
 
 %%% Fill in your details %%%
 
-% (Note: \xxx is a "ToDo label" which makes the unfilled visible. Remove it.)
-\def\ThesisTitle{\xxx{Thesis title}}
-\def\ThesisAuthor{\xxx{Your Name Surname}}
-\def\YearSubmitted{\xxx{YEAR}}
+\def\ThesisTitle{Making Denicek Local-First}
+\def\ThesisAuthor{Ondřej Krsička}
+\def\YearSubmitted{2026}
 
 % department assigned to the thesis
-\def\Department{\xxx{Name of the department}}
+\def\Department{Department of Distributed and Dependable Systems}
 % Is it a department (katedra), or an institute (ústav)?
-\def\DeptType{\xxx{Department}}
+\def\DeptType{Department}
 
-\def\Supervisor{\xxx{Supername Supersurname}}
-\def\SupervisorsDepartment{\xxx{department}}
+\def\Supervisor{Mgr. Tomáš Petříček, Ph.D.}
+\def\SupervisorsDepartment{Department of Distributed and Dependable Systems}
 
 % Study programme and specialization
-\def\StudyProgramme{\xxx{study programme}}
-\def\StudyBranch{\xxx{study branch}}
+\def\StudyProgramme{Computer Science}
+\def\StudyBranch{Software and Data Engineering}
 
 \def\Dedication{%
-Dedication. \xxx{It is nice to say thanks to supervisors, friends, family, book authors and food providers.}
+I would like to thank my supervisor Mgr. Tomáš Petříček, Ph.D. for his guidance and support throughout this thesis.
 }
 
 \def\AbstractEN{%
-\xxx{Abstracts are an abstract form of art. Use the most precise, shortest sentences that state what problem the thesis addresses, how it is approached, pinpoint the exact result achieved, and describe the applications and significance of the results. Highlight anything novel that was discovered or improved by the thesis. Maximum length is 200 words, but try to fit into 120. Abstracts are often used for deciding if a reviewer will be suitable for the thesis; a well-written abstract thus increases the probability of getting a reviewer who will like the thesis.}
-% ABSTRACT IS NOT A COPY OF YOUR THESIS ASSIGNMENT!
+Denicek is a collaborative document editor for end-user programming that uses Operational Transformation (OT) for synchronization. While OT enables real-time collaboration, it requires a central server and constant network connectivity. This thesis reimplements Denicek's synchronization layer using Conflict-free Replicated Data Types (CRDTs), creating MyDenicek---a local-first version where peers own their data and can work offline. The new system uses ID-based node addressing instead of path-based addressing, employs the Loro CRDT library with native tree support, and decomposes atomic operations to satisfy distributed systems constraints. We compare the semantic differences between OT and CRDT approaches, demonstrating through formative examples how concurrent operations resolve differently. The result is a local-first collaborative editor that prioritizes user data ownership, supports offline editing, and enables peer-to-peer synchronization while maintaining eventual consistency.
 }
 
 \def\AbstractCS{%
-\xxx{You will need to submit both Czech and English abstract to the SIS, no matter what language you use in the thesis. If writing in English, translate the contents of \texttt{\textbackslash{}AbstractEN} into this field. In case you do not speak czech, your supervisor should be able to help you with the translation.}
+Denicek je kolaborativní editor dokumentů pro programování koncovými uživateli, který používá operační transformaci (OT) pro synchronizaci. Ačkoli OT umožňuje spolupráci v reálném čase, vyžaduje centrální server a stálé připojení k síti. Tato práce reimplementuje synchronizační vrstvu Denicku pomocí bezkonfliktních replikovaných datových typů (CRDT) a vytváří MyDenicek---lokální verzi, kde účastníci vlastní svá data a mohou pracovat offline. Nový systém používá adresování uzlů pomocí identifikátorů místo cest, využívá knihovnu Loro CRDT s nativní podporou stromových struktur a rozkládá atomické operace pro splnění omezení distribuovaných systémů. Porovnáváme sémantické rozdíly mezi přístupy OT a CRDT a na formativních příkladech demonstrujeme, jak se souběžné operace řeší odlišně. Výsledkem je lokální kolaborativní editor upřednostňující vlastnictví dat uživatelem, podporující offline editaci a peer-to-peer synchronizaci při zachování eventuální konzistence.
 }
 
 % 3 to 5 keywords (recommended), each enclosed in curly braces.
 % Keywords are useful for indexing and searching for the theses by topic.
 \def\Keywords{%
-\xxx{{key} {words}}
+{CRDT} {collaborative editing} {distributed systems} {end-user programming} {local-first software}
 }
 
 % If your abstracts are long and do not fit in the infopage, you can make the

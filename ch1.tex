@@ -1,116 +1,107 @@
-\chapter{Introduction to thesis writing}
-\label{chap:refs}
+\chapter{Background}
+\label{chap:background}
 
-% this section is translated from https://e-x-a.org/rp/
-% (thanks go to Jiri Benes for the initial translation)
+This chapter provides the theoretical foundations necessary for understanding the design and implementation of MyDenicek. We begin with end-user programming concepts that motivate the original Denicek system, then proceed to distributed systems fundamentals and the specific synchronization mechanisms (Conflict-free Replicated Data Types and Operational Transformation) that form the core technical contribution of this thesis.
 
-If you are reading this, you likely have to write a thesis to finish your Bachelor or Master studies. First, congratulations on getting this far! What is a thesis though?
+\section{End-User Programming}
+\label{sec:end-user-programming}
 
-A thesis is a monograph, a longer writing about a given single topic of choice. The topic is typically implied by the area of your studies --- at the school of computer science, you will write about solving a problem with computers, at medical school you will write about an issue of health or anatomy, etc. To create the thesis, you typically proceed as follows:
+End-user programming refers to activities in which people who are not professional software developers create or modify software artifacts to accomplish their own goals~\cite{ko2011state}. The spreadsheet represents the most successful example of end-user programming: millions of users write formulas, create macros, and build complex data processing systems without considering themselves programmers. This section introduces the key concepts that inform the design of systems like Denicek and MyDenicek.
+
+\subsection{Programming by Demonstration}
+
+\emph{Programming by demonstration} (PBD) is a technique that allows users to create programs by showing the system examples of the desired behavior rather than writing explicit code~\cite{cypher1993watch}. Instead of describing an algorithm abstractly, users perform concrete actions on concrete data, and the system infers the underlying pattern or procedure.
+
+The appeal of PBD lies in reducing the cognitive gap between intent and implementation. When a user wants to format all dates in a column, they need not understand loops, conditionals, or string manipulation functions. They demonstrate the formatting on one or two examples, and the system generalizes the transformation to all similar cases~\cite{lieberman2001your}.
+
+PBD systems face a fundamental challenge: generalization. Given a finite set of examples, infinitely many programs could produce those outputs. Early systems often required users to provide multiple examples or to confirm the inferred generalization. Modern approaches use heuristics based on likely user intent, preferring simpler and more common patterns over complex edge cases.
+
+Denicek incorporates PBD through its \emph{recording and replay} mechanism. Users can record a sequence of operations performed on a document, and the system creates a reusable action that can be applied to similar documents. This approach treats the document structure as both the data and the programming medium, so users manipulate familiar objects rather than abstract code.
+
+\subsection{Liveness}
+
+\emph{Liveness} describes the degree to which a programming environment provides immediate feedback about program behavior~\cite{tanimoto1990viva}. Tanimoto introduced a four-level taxonomy that characterizes how quickly users see the effects of their changes:
+
+\begin{description}
+    \item[Level 1 (Non-live)] The user must explicitly request execution. Traditional batch-compiled languages exemplify this level: edit, compile, run, observe results.
+    \item[Level 2 (Live on demand)] The system can show results, but only when the user requests them. An interpreted language with a read-eval-print loop operates at this level.
+    \item[Level 3 (Live on edit)] The system automatically updates results when the user modifies the program. Spreadsheets demonstrate this level: changing a cell value immediately propagates through all dependent formulas.
+    \item[Level 4 (Live on data)] The system continuously updates as external data changes. A live dashboard that reflects real-time sensor readings operates at this level.
+\end{description}
+
+Higher liveness levels reduce the feedback loop between action and observation, allowing users to understand cause-and-effect relationships more easily~\cite{tanimoto2013perspective}. Bret Victor popularized the idea that immediate feedback fundamentally changes how people think about programming, arguing that creators need to see the effects of their changes to develop intuition about the systems they build~\cite{victor2012inventing}.
+
+Denicek operates primarily at Level 3 liveness. When users modify a document by adding nodes, changing values, or creating formulas, the system immediately evaluates all affected expressions and updates the display. This immediate feedback supports the exploratory, incremental style of interaction that characterizes end-user programming.
+
+For collaborative editing, liveness takes on additional meaning. A collaborative system exhibits \emph{collaborative liveness} when changes made by one peer appear immediately on other peers' displays. MyDenicek maintains this property through its CRDT-based synchronization: operations propagate to all connected peers with minimal latency, and the local-first architecture ensures that users see their own changes instantly regardless of network conditions.
+
+\subsection{Direct Manipulation}
+
+\emph{Direct manipulation} is an interaction style in which users operate on visible representations of objects through physical actions rather than through textual commands~\cite{shneiderman1983direct}. The concept emerged from research on human-computer interaction in the early 1980s and now pervades graphical user interfaces.
+
+Shneiderman identified three properties that characterize direct manipulation interfaces:
+
 \begin{enumerate}
-\item You conduct a moderate review of current (or recent) \emph{academic literature} on a specific topic,
-\item with the acquired knowledge, you solve a narrowly specialized and \emph{well-defined problem},
-\item through standard and \emph{reproducible methods}, you determine the quality of your solution,\item and finally, you express the entire story \emph{comprehensibly}, clearly, and lucidly in a 20- to 60-page book, which becomes your thesis.
+    \item \textbf{Continuous representation} of the objects of interest. Users can see the current state of their data at all times, not just when they request a display.
+    \item \textbf{Physical actions} instead of complex syntax. Users click, drag, and gesture rather than typing commands. The actions feel natural because they mirror physical manipulation of real objects.
+    \item \textbf{Rapid, incremental, reversible operations}. Users can make small changes, observe results immediately, and undo mistakes easily. This supports exploratory interaction.
 \end{enumerate}
 
-By submitting a thesis, student proves that they are capable of understanding the results of recent research, using them to scientifically guide and analyze their own work, and communicating the outcome comprehensibly to others.
+Hutchins, Hollan, and Norman refined this analysis by introducing the concepts of \emph{distance} and \emph{directness}~\cite{hutchins1985direct}. Semantic distance measures how far the user's goals are from the operations the system provides. Articulatory distance measures how far the physical form of the input is from its meaning. Direct manipulation minimizes both distances: the visible objects correspond directly to the user's conceptual model, and the physical actions correspond directly to the intended operations.
 
-The work on the thesis is best started by finding a supervisor and agreeing on the topic. You will typically need to write an annotation of the thesis, which comprises a condensed summary of the main idea and expected results. The annotation is submitted to your institute's administration, and after some time, you will be officially assigned a task of completing the thesis.
+Denicek exemplifies direct manipulation in a programming context. Document nodes appear as visible, manipulable boxes on the screen. Users create structures by adding boxes, connect them through references, and define computations through formulas. The document serves as both the representation and the program. There is no separate code view because the visual structure is the code.
 
-Before the thesis is assigned, you usually prepare yourself for the main work; e.g., by testing all the software libraries, tools, and methods that you will need, exploring your target domain, environment and subjects, creating and testing various prototypes and proof-of-concepts, reading relevant academic literature, and refining your approach (and the thesis annotation) based on initial findings.  The preparation phase is quite crucial, as it allows you to discover many potential roadblocks and refine your approach \emph{before} committing to the full thesis. Generally, the work conducted in advance gives you much better chance to finish the thesis without surprises later. For similar reasons, one of the main tasks of the supervisor is to know the roadblocks that you do not see yet, and prevent you from committing to a thesis that is not finishable or defendable.
+This approach extends the spreadsheet paradigm beyond the rigid grid structure. Where spreadsheets confine data to cells in rows and columns, Denicek allows arbitrary hierarchical structures. A user can create nested lists, records, and trees by directly manipulating the visual representation, and the system maintains the consistency of references as the structure evolves.
 
-\section{How to recognize a good thesis topic?}
+\subsection{Malleable Software}
 
-Before you officially register a thesis --- and ideally before you start committing to the task at all --- you should know the concrete instances of terms highlighted in the points 1--4 above. In particular, you should be able to clearly answer the following questions:
+The concept of \emph{malleable software} challenges the traditional separation between software producers and consumers~\cite{basman2016malleable}. Most software arrives as a finished product: users can configure settings and preferences, but they cannot fundamentally alter how the software works. Malleable software, by contrast, allows users to modify, extend, and recombine software components to meet their specific needs.
 
-\begin{description}
-\item[Is my idea even relevant?]
-To get the answer, go to Scholar\footnote{\url{https://scholar.google.com/}, or any other scientific literature search tool} and try to find articles that are not too old (say, at most 15--20 years, depending on the area), are not visibly outdated, and are relevant to your topic. If you cannot find any recent academic work on your topic, it might be too niche, already solved, or not academically interesting. Your supervisor will often help you find the latest research in the area.
-\item[Is the problem I want to solve sufficiently ``hard''?]
-No one expects you to produce a completely new and revolutionary solution to your problem. The method for solving your problem should be known and already explored --- in particular, you are not expected to make any groundbreaking scientific discoveries! You should ``just'' properly use the existing methods in a slightly novel context of your problem. For example, you may apply a known approach in a way that no one has tried before, slightly modify the approach to enable use in a seemingly different domain, or combine existing approaches in a novel way. In other words: the problem should be non-trivial, but you should know in advance how to approach the solution.
-\item[Is the problem well-defined?]
-Solve one problem, and solve it well. You will often encounter a thesis reviewer telling you that your problem is not really a problem --- this is especially common for theses with topics such as ``I'll make a video game about X''. To provide an answer, you must have a direct, undeniable proof that your problem is relevant and its solution constitutes at least a minor advancement in some area (ideally, the world will be much more beautiful and civilization will be better off with the problem solved). Ideally, you will be able to point out existing academic literature that states that your topic is indeed a problem worth solving.
-\item[How will I explain the problem to others?]
-Write the main problem of your thesis down as a \emph{hypothesis}, and design an \emph{experiment} that you can conduct to either confirm or reject this hypothesis, or to clearly determine the boundaries of its validity. Some theses are not experiments per se, but may be easily reworded as a case study, user testing, performance analysis, exploratory work, or theoretical proof. Mainly, the hypothesis--experiment wording helps you to convey the difficulty of the task, and clearly point out the ``unknowns'' that you aim to uncover.
-\item[Am I trying to solve an exceedingly hard problem?]
-Am I perhaps solving multiple problems at once? In such cases, you might be shooting yourself in the foot: You will lose a lot of time on something that is not necessary, and your thesis reviewer will get annoyed trying to spot the single problem that you are solving. If your thesis addresses multiple smaller problems, you must correctly frame them in a single, well-defined and topically consistent group of problems.
-\item[How do I present my results?]
-In your thesis, you will have to prove that you actually solved something, and reviewers will, by default, actively doubt that you accomplished anything meaningful. Prepare a clear method for evaluating your results. In computer science, the most common evaluation methods include performance measurements (speed, memory usage, accuracy), comparative analysis (how does your solution compare to existing approaches?), case studies (real-world applications of your solution), user studies (how do people interact with and benefit from your work?), and theoretical analysis (including mathematical proofs and logical arguments). It is extremely useful to show plots, statistics, and various other visualized evidence.
-\item[How do I interpret my results?]
-Ideally, you will compare your results with ones from people who solved similar problems. Besides measuring your own solution, you might also need to measure the alternative implementations and approaches, use a comparable measurement methodology (benchmark) to allow comparison to other benchmarked work, and ensure fair comparison conditions. \emph{However, no one expects you to win this comparison!} A negative result is also a result, and thesis reviewers will understand it. Conversely, they will show no understanding for irreproducible measurements or unfair comparisons.
-\item[How will I fill all these pages with text?]
-Can you write 20--60 moderately amusing pages about your work? If not, you will be able to gain inspiration from reading academic literature thoroughly and elaborating on your findings (see above), conducting your own experiments and analysis, and reflecting on the broader implications of your work. Typically, you can write a lot of good text simply by reviewing 2--3 research papers that your thesis builds upon, and re-framing them into the context of your problem.
-\item[Am I doing it right?]
-To understand what is typically expected, look at some of the completed theses in your field. Look into thesis repositories from your institution,\footnote{\url{https://dspace.cuni.cz/} for Charles University} examine what makes a thesis successful, and observe the different approaches to similar problems, writing styles and organizational structures. To get a good picture of the common issues and expectations, read the official reviews from supervisors and reviewers (these are typically deposited along with the thesis).
-\item[Am I finishing it in time?]
-Allocate a lot of time for writing, editing, and making good pictures. At the \emph{extreme barest minimum}, allocate at least one full month of work for fixing and incorporating the comments from your supervisor, especially if you never wrote a thesis before. Do not expect supervisors to read your input immediately, they generally do not have time for that --- instead, reserve at least a week for each revision. Check the thesis submission requirements in advance --- in particular, if you are supposed to print your thesis on paper, order the printing service with sufficient time reserve.
-\item[Who will tell me what to do next?]
-You will. Remember that it is \emph{your} thesis --- while your supervisor (and others) will try to guide you, it is ultimately you who is responsible for your own work (and success). You are thus expected to take initiative; and many would argue that the main point of the theses is precisely to \emph{show the initiative}. In particular, never wait for your supervisor to give you tasks. Be proactive, work independently, solve issues well before deadlines, workaround issues early to avoid getting stuck, come to meetings equipped with prepared questions and clearly summarized progress updates and milestones, and bring up your own ideas about next steps. Make sure that your topic motivates you into taking the initiative.
-\end{description}
+Tchernavskij argues that current software architectures actively prevent malleability~\cite{tchernavskij2019malleable}. Applications encapsulate their functionality behind interfaces that expose only what designers anticipated. Data formats are often proprietary or undocumented. The complexity of modern software stacks makes modification impractical even when technically possible.
 
-\section{What to put into the first chapter?}
+End-user programming systems address this challenge by making the gap between using and modifying software as small as possible. In a spreadsheet, every user is potentially a programmer: the same interface that displays data also allows writing formulas. The transition from consumption to creation requires no mode switch, no separate tools, no deployment process.
 
-First chapter usually builds the theoretical background necessary for readers to understand the rest of the thesis. You should summarize and reference a lot of existing literature and research.
+Denicek pushes this idea further by treating the entire document structure as programmable. Users can define \emph{action nodes} that transform documents, wrap existing structures in new abstractions, and create reusable templates. The document is both the runtime environment and the development environment.
 
-You should use the standard \emph{citations}\todo{Use \textbackslash{}emph command like this, to highlight the first occurrence of an important word or term. Reader will notice it, and hopefully remember the importance.}.
+For collaborative systems, malleability raises questions about coordination. When multiple peers can modify the software substrate itself, not just the data, how do their changes interact? MyDenicek addresses this through its CRDT-based synchronization: modifications to the document structure synchronize using the same mechanisms as data changes, ensuring that collaborators see consistent views even as they reshape the shared artifact.
+
+\subsection{Computational Substrates}
+
+A \emph{computational substrate} is a software medium designed to support the creation, sharing, and modification of interactive computational artifacts~\cite{webstrates2015}. Unlike traditional applications that provide fixed functionality, a substrate provides a foundation on which users construct their own applications.
+
+Webstrates exemplifies this approach~\cite{webstrates2015}. It extends web browsers with real-time synchronization of the Document Object Model (DOM), allowing multiple users to collaboratively edit the same web page. Crucially, this synchronization applies to all aspects of the page, including the JavaScript code that defines behavior. Users can add interactive widgets, create new tools, and share their modifications with others, all within the same medium.
+
+The substrate metaphor emphasizes several properties:
 
 \begin{description}
-\item[Obtaining bibTeX citation] Go to Google Scholar\footnote{\url{https://scholar.google.com}}\todo{This footnote is an acceptable way to `cite' web pages or URLs. Documents without proper titles, authors and publishers generally do not form citations. For this reason, avoid citations of Wikipedia pages.}, find the relevant literature, click the tiny double-quote button below the link, and copy the bibTeX entry.
-\item[Saving the citation] Insert the bibTeX entry to the file \texttt{refs.bib}. On the first line of the entry you should see the short reference name --- from Scholar, it usually looks like \texttt{author2015title} --- you will use that to refer to the citation.
-\item[Using the citation] Use the \verb|\cite| command to typeset the citation number correctly in the text; a long citation description will be automatically added to the bibliography at the end of the thesis. Always use a non-breakable space before the citing parenthesis to avoid unacceptable line breaks:
-\begin{Verbatim}
-Trees utilize gravity to invade ye
-noble sires~\cite{newton1666apple}.
-\end{Verbatim}
-\item[Why should I bother with citations at all?] For two main reasons:
-\begin{itemize}
-\item You do not have to explain everything in the thesis; instead you send the reader to refer to details in some other literature. Use citations to simplify the detailed explanations.
-\item If you describe something that already exists without using a citation, the reviewer may think that you \emph{claim} to have invented it. Expectably, they will demand academic correctness, and, from your perspective, being accused of plagiarism is not a good starting point for a successful defense. Use citations to identify the people who invented the ideas that you build upon.
-\end{itemize}
-\item[How many citations should I use?]
-Cite any non-trivial building block or assumption that you use, if it is published in the literature. You do not have to cite trivia, such as the basic definitions taught in the introductory courses.
-
-The rule of thumb is that you should read, understand and briefly review at least around 4 scientific papers. A thesis that contains less than 3 sound citations will spark doubt in reviewers.
+    \item[Uniformity] The same mechanisms that manipulate data also manipulate code. There is no privileged layer that users cannot modify.
+    \item[Persistence] Artifacts created in the substrate persist across sessions. Users return to find their work as they left it, including any customizations.
+    \item[Sharing] The substrate supports collaborative access by default. Artifacts are shareable because sharing is built into the foundation.
+    \item[Programmability] Users can define new behaviors, not just new data. The substrate provides computational capabilities, not just storage.
 \end{description}
 
-There are several main commands for inserting citations, used as follows:
-\begin{itemize}
-\item \citet{knuth1979tex} described a great system for typesetting theses.
-\item We are typesetting this thesis with \LaTeX, which is based on \TeX{} and METAFONT~\cite{knuth1979tex}.
-\item \TeX{} was expanded to \LaTeX{} by \citet{lamport1994latex}, hence the name.
-\item Revered are the authors of these systems!~\cite{knuth1979tex,lamport1994latex}
-\end{itemize}
+Denicek positions itself as a computational substrate for document-oriented programming~\cite{denicek2024}. The document model provides a uniform representation for data and computation. Nodes can contain values, formulas, references to other nodes, or action definitions. The formula language allows expressing computations over the document structure, while action nodes allow defining transformations that modify the structure.
 
-\section{Some extra assorted hints before you start writing English}
+The original Denicek implementation uses Operational Transformation for synchronization, which requires a central server to coordinate concurrent operations. MyDenicek replaces this with CRDTs, adopting the \emph{local-first} architecture advocated by Kleppmann et al.~\cite{kleppmann2019local}. This change aligns with recent work on making substrates more resilient: MyWebstrates similarly replaced Webstrates' server-centric synchronization with local-first mechanisms~\cite{klokmose2024mywebstrates}.
 
-\paragraph{Word order}
-Strictly adhere to the English word order rules. The sentences follow a fixed structure with a subject followed by a verb and an object (in this order). Exceptions to this rule must be handled specially, and usually separated by commas.
+Local-first software prioritizes user ownership of data and offline capability. Users can work without network connectivity, and their changes synchronize when connectivity returns. This approach treats the network as an optimization for faster collaboration rather than a requirement for basic functionality. For a computational substrate, local-first properties ensure that users maintain control over their artifacts even when infrastructure fails.
 
-\paragraph{Sentence structure}
-Do not write long sentences. One sentence should contain exactly one fact. Multiple facts should be grouped in a paragraph to communicate one coherent idea. Both the sentences and paragraphs should include various hints about their relation to the other ideas and paragraphs. These are typically materialized as adverbs or short sentence parts that clarify the cause--outcome and target--method--result relationship of the sentences in a paragraph. Such `word glue' helps the readers to correctly draw the lines that hold their mental images of your thesis together, and ideally see the big picture of what you were trying to convey right from the first read.
+\subsection{The Spreadsheet Paradigm}
 
-Paragraphs are grouped in labeled sections for a sole purpose of making the navigation in the thesis easier. Do not use the headings as `names for paragraphs' --- the text should make perfect sense even if all headings are removed. If a section of your text contains one paragraph per heading, you might have wanted to write an explicit list instead.
+The spreadsheet deserves special attention as the most successful end-user programming environment. Over a billion people use spreadsheets, many without considering themselves programmers despite writing formulas that constitute real programs~\cite{blackwell2002first}.
 
-Mind the rules for placing commas:
-\begin{itemize}
-\item Do not use the comma before subordinate clauses that begin with `that' (like this one). English does not use subordinate clauses as often as Slavic languages because the lack of a suitable word inflection method makes them hard to understand. In scientific English, try to avoid them as much as possible. Ask doubtfully whether each `which' and `when' is necessary --- most of these helper conjunctions can be removed by converting the clause to non-subordinate.
+Several factors contribute to this success:
 
-As an usual example, \xxx{\textit{`The sentence, which I wrote, seemed ugly.'}} is perfectly bad; slightly improved by \xxx{\textit{`The sentence that I wrote seemed ugly.'}}, which can be easily reduced to \textit{`The sentence I wrote seemed ugly.'}. A final version with added storytelling value could say \textit{`I wrote a sentence but it seemed ugly.'}
-\item Use the \emph{Oxford comma} before `and' and `or' at the end of a longer, comma-separated list of items. Certainly use it to disambiguate any possible mixtures of conjunctions: \textit{`The car is available in red, red and green, and green versions.'} Remember that English `or' is typically understood more like `either this or that, but not both,' and the use of `and` is much more appropriate in cases such as possibility overviews and example listings (like in this sentence).
-\item Consider placing extra commas around any parts of the sentence that break the usual word order, especially if they are longer than a single word.
-\end{itemize}
+\begin{description}
+    \item[Visible state] All data appears in cells on the grid. Users see the current values, not just the formulas that compute them.
+    \item[Immediate feedback] Changing any cell immediately recomputes all dependent cells. Users observe cause and effect directly.
+    \item[Incremental construction] Users build complex computations cell by cell. Each step produces visible, verifiable results.
+    \item[Familiar metaphor] The grid resembles paper ledgers that predate computers. Users transfer existing skills to the digital medium.
+    \item[Gradual complexity] Users can start with just values and gradually introduce formulas as needs arise. The learning curve matches growing sophistication.
+\end{description}
 
-\paragraph{Nouns}
-Every noun needs a determiner (`a', `the', `my', `some', \dots); the exceptions to this rule, such as non-adjectivized names and indeterminate plural, are relatively scarce. Without a determiner, a noun can be easily mistaken for something completely different, such as an adjective or a verb.
+Burnett et al.\ analyzed the spreadsheet paradigm and identified its boundaries~\cite{burnett1995forms}. The grid structure, while intuitive, constrains what users can express. Hierarchical data fits awkwardly into rows and columns. Formulas cannot easily reference dynamic ranges. The implicit execution model obscures control flow.
 
-Name all things with appropriate nouns to help both the reader and yourself, and do not hesitate to invent good names and labels for anything that you will refer to more than once. Proper naming will save you a lot of writing effort because you will not have to repeat descriptions such as \xxx{\textit{`the third output of the second benchmarked method of the improved set,'}} instead you may introduce a labeling that will allow you to say just something like \textit{`output M2\textsuperscript{+}-3'}. At the same time, this will reduce the risk that the reader will confuse the object with another one --- for illustration, the long version of the previous example might very easily confuse with the second output of the third method. The same also applies to methods descriptions, algorithms, programs, testing datasets, theorems, use-cases, challenges and other things. As an example, \xxx{\textit{`the algorithm that organizes the potatoes into appropriate buckets'}} shortens nicely as \textit{`the potato bucketer'} and may be labeled as a procedure \textsc{BucketPotatoes()}, and \xxx{\textit{`the issue where the robot crashes into a wall and takes significant time to return to the previous task'}} may be called just \textit{`the crash--recovery lag'}.
+Denicek generalizes the spreadsheet paradigm beyond these constraints. The document model replaces the grid with a tree structure, allowing natural representation of hierarchical data. References use node identifiers rather than cell addresses, so they remain stable as the structure changes. The formula language can express queries over collections of nodes, not just references to fixed cells.
 
-\paragraph{Verbs}
-Although English can express a whopping 65 base verb tenses and their variants, scientific literature often suppresses this complexity and uses only several basic tenses where the meaning is clearly defined. Typically, you state facts in present simple (\textit{`Theorem 1 proves that Gadget B works as intended.'}), talk about previous work and experiments done in past simple (\textit{`We constructed Gadget B from Gizmo C, which was previously prepared by Tinkerer et al.'}), and identify achieved results in present perfect (\textit{`We have constructed Technology T.'}). Avoid using future tense, except for sections that explicitly describe future work --- as a typical mistake, if you state that the thesis \emph{will} describe something in later chapters, you imply that the description is not present there yet.
-
-Do not write sentences in passive voice, unless you explicitly need to highlight that something has passively subjected itself to an action. Active voice is more preferable in the theses because it clearly highlights the actors and their contributions --- typically, \textit{`you did it'} instead of \textit{`it was done'} by a mysterious entity, which the reviewers rarely envision as yourself. Writing in active voice additionally benefits the explanation of complex processes: There, the word order forces you to identify the acting subject as the first word in the sentence, which further disambiguates how the individual process parts are triggered and ordered.
-
-Try to avoid overusing gerunds (verbs that end with `-ing'). It is convenient to write shorter sentences by using gerunds as adjectives, but these are typically quite hard to understand because the readers may easily confuse the intended adjectives with verbs. If your sentence contains two gerunds close to each other, it may need a rewrite.
-
-\paragraph{Scientific writing resources}
-Consult the book by \citet{glasman2010science} for more useful details and recommended terminology for writing about the scientific research. Very pragmatically, the book by \citet{sparling1989english} describes many common mistakes that Czech and Slovak (and generally Slavic) writers make when writing English.
+This generalization preserves the spreadsheet's essential strengths (visible state, immediate feedback, incremental construction) while removing its structural limitations. MyDenicek inherits these properties and adds collaborative editing, allowing multiple peers to construct and modify documents simultaneously.
